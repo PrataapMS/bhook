@@ -31,20 +31,20 @@
     "check:keys": "node --env-file-if-exists=.env scripts/check-keys.mjs"
   },
   "dependencies": {
-    "@netlify/blobs": "^11.1.9",
-    "react": "^19.3.0",
-    "react-dom": "^19.3.0"
+    "@netlify/blobs": "^11.1.12",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@netlify/functions": "^6.0.2",
+    "@netlify/functions": "^6.1.2",
     "@types/node": "^24.0.0",
-    "@types/react": "^19.3.0",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.1.2",
-    "netlify-cli": "^27.11.2",
+    "@vitejs/plugin-react": "^6.3.0",
+    "netlify-cli": "^27.20.1",
     "typescript": "~6.0.3",
-    "vite": "^8.3.3",
+    "vite": "^8.4.0",
     "vite-plugin-pwa": "^2.0.0",
-    "vitest": "^5.0.3"
+    "vitest": "^5.1.2"
   }
 }
