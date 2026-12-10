@@ -1,7 +1,7 @@
 {
   "name": "bhook",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Phone-first PWA that finds nearby restaurants, ranks them by what reviewers say, and tells you what to order.",
   "license": "MIT",
   "repository": {
