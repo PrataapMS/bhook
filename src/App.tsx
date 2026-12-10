@@ -54,12 +54,26 @@ export function App() {
   // cancels every summary and menu lookup still in flight for the results being replaced.
   const runRef = useRef<AbortController | null>(null);
 
+  // The results screen is state, not a route, so without this the phone's Back button would
+  // leave the app instead of returning to the form. One pushed entry covers the whole results
+  // screen; a second search replaces the results without stacking another entry.
+  const pushedRef = useRef(false);
+
   useEffect(() => {
     const controller = new AbortController();
     api.health(controller.signal)
       .then(setHealth)
       .catch(() => setHealth(null));
     return () => controller.abort();
+  }, []);
+
+  useEffect(() => {
+    function onPopState() {
+      pushedRef.current = false;
+      closeResults();
+    }
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
   }, []);
 
   const activeModel = health?.models.allowed.includes(model) ? model : health?.models.default;
@@ -100,10 +114,19 @@ export function App() {
     return controller;
   }
 
-  function changeSearch() {
+  function closeResults() {
     runRef.current?.abort();
     runRef.current = null;
     setResult(null);
+  }
+
+  /** Goes back through history so the Back button and the on-screen button agree. */
+  function changeSearch() {
+    if (pushedRef.current) {
+      window.history.back();
+      return;
+    }
+    closeResults();
   }
 
   async function summarise(place: RankedPlace) {
@@ -167,6 +190,10 @@ export function App() {
         },
         controller.signal,
       );
+      if (!pushedRef.current) {
+        window.history.pushState({ bhook: "results" }, "");
+        pushedRef.current = true;
+      }
       setResult(res);
       setPlaces(res.results);
       setAnalyses({});

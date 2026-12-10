@@ -68,6 +68,49 @@ describe("searching", () => {
   });
 });
 
+describe("going back", () => {
+  it("pushes one history entry for the results screen", async () => {
+    await searchFor();
+    await screen.findByRole("heading", { name: /1 place for biryani/i });
+    expect(history.state).toMatchObject({ bhook: "results" });
+  });
+
+  it("returns to the form when the browser goes back, instead of leaving the app", async () => {
+    await searchFor();
+    await screen.findByRole("heading", { name: /1 place for biryani/i });
+
+    history.back();
+
+    expect(await screen.findByRole("heading", { name: /where are you/i })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: /1 place for biryani/i })).not.toBeInTheDocument();
+  });
+
+  it("goes through history when Change search is tapped, so Back isn't stranded", async () => {
+    const { user } = await searchFor("Koramangala");
+    await screen.findByRole("heading", { name: /1 place for biryani/i });
+
+    await user.click(screen.getByRole("button", { name: /change search/i }));
+
+    expect(await screen.findByRole("heading", { name: /where are you/i })).toBeInTheDocument();
+    expect(history.state).not.toMatchObject({ bhook: "results" });
+    // What was typed survives, so the search can be adjusted rather than retyped.
+    expect(screen.getByLabelText(/type an area/i)).toHaveValue("Koramangala");
+  });
+
+  it("still takes one Back after searching a second time", async () => {
+    const { user } = await searchFor();
+    await screen.findByRole("heading", { name: /1 place for biryani/i });
+
+    await user.click(screen.getByRole("button", { name: /change search/i }));
+    await screen.findByRole("heading", { name: /where are you/i });
+    await user.click(screen.getByRole("button", { name: /find places/i }));
+    await screen.findByRole("heading", { name: /1 place for biryani/i });
+
+    history.back();
+    expect(await screen.findByRole("heading", { name: /where are you/i })).toBeInTheDocument();
+  });
+});
+
 describe("review summaries", () => {
   it("summarises the top places without being asked", async () => {
     await searchFor();
