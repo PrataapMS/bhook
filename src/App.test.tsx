@@ -448,3 +448,58 @@ describe("ranking by your own visits", () => {
     expect(screen.getByText("You liked this")).toBeInTheDocument();
   });
 });
+
+describe("clearing what's remembered", () => {
+  function history(count: number) {
+    localStorage.setItem(
+      "bhook:visits",
+      JSON.stringify(
+        Array.from({ length: count }, (_, i) => {
+          const at = new Date(Date.now() - (i + 1) * 86_400_000).toISOString();
+          return {
+            id: `p${i}:${at}`,
+            placeId: `p${i}`,
+            name: `Place ${i}`,
+            cuisine: "Biryani",
+            priceBand: "mid",
+            at,
+            verdict: "up",
+          };
+        }),
+      ),
+    );
+  }
+
+  it("says nothing when there's nothing to remember", () => {
+    renderWithUser(<App />);
+    expect(screen.queryByRole("heading", { name: /what bhook remembers/i })).not.toBeInTheDocument();
+  });
+
+  it("says how much is kept, and that it stays on the device", async () => {
+    history(3);
+    renderWithUser(<App />);
+    expect(await screen.findByRole("heading", { name: /what bhook remembers/i })).toBeInTheDocument();
+    expect(screen.getByText(/3 visits, 3 rated/i)).toBeInTheDocument();
+    expect(screen.getByText(/this device only/i)).toBeInTheDocument();
+  });
+
+  it("asks before clearing, and keeps everything if you say no", async () => {
+    history(2);
+    const { user } = renderWithUser(<App />);
+    await user.click(await screen.findByRole("button", { name: /clear history/i }));
+    await user.click(screen.getByRole("button", { name: /keep it/i }));
+
+    expect(JSON.parse(localStorage.getItem("bhook:visits") ?? "[]")).toHaveLength(2);
+    expect(screen.getByText(/2 visits/i)).toBeInTheDocument();
+  });
+
+  it("leaves nothing on the device once confirmed", async () => {
+    history(2);
+    const { user } = renderWithUser(<App />);
+    await user.click(await screen.findByRole("button", { name: /clear history/i }));
+    await user.click(screen.getByRole("button", { name: /^clear history$/i }));
+
+    expect(JSON.parse(localStorage.getItem("bhook:visits") ?? "[]")).toEqual([]);
+    expect(screen.queryByRole("heading", { name: /what bhook remembers/i })).not.toBeInTheDocument();
+  });
+});

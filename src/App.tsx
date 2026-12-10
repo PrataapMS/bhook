@@ -2,6 +2,7 @@ import { tasteProfile } from "../shared/taste";
 import { Results } from "./components/Results";
 import { ResultsSkeleton } from "./components/ResultsSkeleton";
 import { SearchForm } from "./components/SearchForm";
+import { VisitHistory } from "./components/VisitHistory";
 import { VisitPrompt } from "./components/VisitPrompt";
 import { useAnalyses } from "./hooks/useAnalyses";
 import { useCriteria } from "./hooks/useCriteria";
@@ -47,6 +48,7 @@ export function App() {
         error={results.error}
         onSearch={search}
         prompt={visits.asked && <VisitPrompt visit={visits.asked} onAnswer={visits.answer} onDismiss={visits.dismiss} />}
+        history={<VisitHistory visits={visits.visits} onClear={visits.clear} />}
       />
     );
   }

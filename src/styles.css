@@ -342,3 +342,6 @@ p { margin: 0; }
 .prompt { border-left: 4px solid var(--carbon-ink); }
 .prompt__answers { display: flex; gap: 0.5rem; }
 .prompt__answers .btn { flex: 1; }
+
+/* "What Bhook remembers": quieter than the search panels, since it's rarely needed. */
+.history { margin-top: 1.5rem; }

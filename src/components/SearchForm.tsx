@@ -10,6 +10,8 @@ interface Props {
   onSearch(): void;
   /** The "how was it?" card, when there's a visit worth asking about. */
   prompt?: ReactNode;
+  /** What Bhook remembers, and the way to clear it. */
+  history?: ReactNode;
 }
 
 function locateLabel(status: Criteria["loc"]["status"]): string {
@@ -17,7 +19,7 @@ function locateLabel(status: Criteria["loc"]["status"]): string {
   return status === "ok" ? "Using your location" : "Use my location";
 }
 
-export function SearchForm({ criteria, searching, error, onSearch, prompt }: Props) {
+export function SearchForm({ criteria, searching, error, onSearch, prompt, history }: Props) {
   const { loc } = criteria;
 
   return (
@@ -84,6 +86,8 @@ export function SearchForm({ criteria, searching, error, onSearch, prompt }: Pro
           {searching ? "Searching…" : criteria.ready ? "Find places" : "Add a location to search"}
         </button>
       </div>
+
+      {history}
     </main>
   );
 }
