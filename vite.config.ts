@@ -1,8 +1,15 @@
 import react from "@vitejs/plugin-react";
-import { defineConfig } from "vite";
+import { defineConfig } from "vitest/config";
 import { VitePWA } from "vite-plugin-pwa";
 
 export default defineConfig({
+  test: {
+    // Node by default: ranking, server helpers and the API client need no DOM. Files that
+    // render components opt in with a `@vitest-environment jsdom` docblock.
+    environment: "node",
+    setupFiles: ["./src/test/setup.ts"],
+    restoreMocks: true,
+  },
   plugins: [
     react(),
     VitePWA({
