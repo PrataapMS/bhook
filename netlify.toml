@@ -22,3 +22,32 @@
   for = "/sw.js"
   [headers.values]
     Cache-Control = "no-cache"
+
+# Security headers. The app loads nothing executable from another origin: scripts, styles
+# and API calls are all same-origin, and only Google Fonts is fetched cross-origin. So the
+# policy can stay strict with no 'unsafe-inline' anywhere. If you ever add an embed, a
+# third-party script or an analytics tag, widen the matching directive deliberately.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = """\
+      default-src 'self'; \
+      base-uri 'self'; \
+      object-src 'none'; \
+      frame-ancestors 'none'; \
+      form-action 'self'; \
+      script-src 'self'; \
+      worker-src 'self'; \
+      manifest-src 'self'; \
+      img-src 'self' data:; \
+      style-src 'self' https://fonts.googleapis.com; \
+      font-src 'self' https://fonts.gstatic.com; \
+      connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com; \
+      upgrade-insecure-requests"""
+    # Geolocation is the one capability the app needs, and only from itself.
+    Permissions-Policy = "geolocation=(self), camera=(), microphone=(), payment=(), usb=(), interest-cohort=()"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Cross-Origin-Opener-Policy = "same-origin"
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains"
