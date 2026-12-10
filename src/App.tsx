@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { withSentiment } from "../shared/ranking";
 import type { Budget, Diet, HealthResponse, LatLng, Meal, RankedPlace, SearchResponse } from "../shared/types";
 import { cacheKey, readCached, writeCached } from "./analysisCache";
-import { api } from "./api";
+import { Cancelled, api } from "./api";
 import { ChipGroup } from "./components/ChipGroup";
 import { type AnalysisState, type MenuState, PlaceCard } from "./components/PlaceCard";
 import { BUDGETS, CUISINES, DIETS, MEALS, RADII, defaultMeal } from "./options";
@@ -50,8 +50,16 @@ export function App() {
   const [model, setModel] = useState(() => storage.get(MODEL_KEY) ?? "");
   const resultsRef = useRef<HTMLElement>(null);
 
+  // One controller per set of results: starting a new search, or going back to the form,
+  // cancels every summary and menu lookup still in flight for the results being replaced.
+  const runRef = useRef<AbortController | null>(null);
+
   useEffect(() => {
-    api.health().then(setHealth).catch(() => setHealth(null));
+    const controller = new AbortController();
+    api.health(controller.signal)
+      .then(setHealth)
+      .catch(() => setHealth(null));
+    return () => controller.abort();
   }, []);
 
   const activeModel = health?.models.allowed.includes(model) ? model : health?.models.default;
@@ -85,6 +93,19 @@ export function App() {
     );
   }
 
+  function startRun(): AbortController {
+    runRef.current?.abort();
+    const controller = new AbortController();
+    runRef.current = controller;
+    return controller;
+  }
+
+  function changeSearch() {
+    runRef.current?.abort();
+    runRef.current = null;
+    setResult(null);
+  }
+
   async function summarise(place: RankedPlace) {
     const key = cacheKey(place.id, activeModel ?? "default", place.reviews);
     const cached = readCached(key);
@@ -95,12 +116,16 @@ export function App() {
     }
     setAnalyses((a) => ({ ...a, [place.id]: { status: "loading" } }));
     try {
-      const data = await api.analyze({ placeId: place.id, name: place.name, reviews: place.reviews, model: activeModel });
+      const data = await api.analyze(
+        { placeId: place.id, name: place.name, reviews: place.reviews, model: activeModel },
+        runRef.current?.signal,
+      );
       writeCached(key, data);
       setAnalyses((a) => ({ ...a, [place.id]: { status: "done", data } }));
       // Sentiment feeds the score, but we don't reshuffle cards while someone is reading them.
       setPlaces((list) => list.map((p) => (p.id === place.id ? withSentiment(p, data.sentiment) : p)));
     } catch (e) {
+      if (e instanceof Cancelled) return;
       setAnalyses((a) => ({ ...a, [place.id]: { status: "error", message: (e as Error).message } }));
     }
   }
@@ -109,33 +134,39 @@ export function App() {
   async function lookupMenu(place: RankedPlace) {
     const set = (m: MenuState) => setMenus((all) => ({ ...all, [place.id]: m }));
     const req = { placeId: place.id, name: place.name, address: place.address, websiteUri: place.websiteUri, model: activeModel };
+    const signal = runRef.current?.signal;
     set({ status: "loading", stage: "website" });
     try {
-      let data = await api.menu("website", req);
+      let data = await api.menu("website", req, signal);
       // A cached web-search answer comes back with method "web_search"; don't pay for it twice.
       if (data.status === "not_found" && data.method === "website") {
         set({ status: "loading", stage: "web_search" });
-        data = await api.menu("web_search", req);
+        data = await api.menu("web_search", req, signal);
       }
       set({ status: "done", data });
     } catch (e) {
+      if (e instanceof Cancelled) return;
       set({ status: "error", message: (e as Error).message });
     }
   }
 
   async function search() {
+    const controller = startRun();
     setSearching(true);
     setError(null);
     try {
-      const res = await api.search({
-        location: loc.status === "ok" ? loc.pos : undefined,
-        area: loc.status === "ok" ? undefined : area.trim(),
-        cuisine: dish,
-        meal,
-        budget,
-        diet,
-        radiusKm,
-      });
+      const res = await api.search(
+        {
+          location: loc.status === "ok" ? loc.pos : undefined,
+          area: loc.status === "ok" ? undefined : area.trim(),
+          cuisine: dish,
+          meal,
+          budget,
+          diet,
+          radiusKm,
+        },
+        controller.signal,
+      );
       setResult(res);
       setPlaces(res.results);
       setAnalyses({});
@@ -143,9 +174,11 @@ export function App() {
       requestAnimationFrame(() => resultsRef.current?.focus());
       res.results.slice(0, AUTO_SUMMARISE).filter((p) => p.reviews.length).forEach(summarise);
     } catch (e) {
+      if (e instanceof Cancelled) return;
       setError((e as Error).message);
     } finally {
-      setSearching(false);
+      // A newer search has already taken over the spinner; don't clear it from under it.
+      if (runRef.current === controller) setSearching(false);
     }
   }
 
@@ -153,7 +186,7 @@ export function App() {
     return (
       <main className="page">
         <header className="topbar">
-          <button type="button" className="link" onClick={() => setResult(null)}>
+          <button type="button" className="link" onClick={changeSearch}>
             Change search
           </button>
           <span className="wordmark wordmark--small">Bhook</span>
@@ -176,7 +209,7 @@ export function App() {
           {places.length === 0 ? (
             <div className="empty">
               <p>Try a wider distance, a different cuisine, or "Any" budget.</p>
-              <button type="button" className="btn btn--primary" onClick={() => setResult(null)}>
+              <button type="button" className="btn btn--primary" onClick={changeSearch}>
                 Change search
               </button>
             </div>
