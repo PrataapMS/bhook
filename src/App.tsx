@@ -1,4 +1,5 @@
 import { Results } from "./components/Results";
+import { ResultsSkeleton } from "./components/ResultsSkeleton";
 import { SearchForm } from "./components/SearchForm";
 import { useAnalyses } from "./hooks/useAnalyses";
 import { useCriteria } from "./hooks/useCriteria";
@@ -27,6 +28,11 @@ export function App() {
       .slice(0, AUTO_SUMMARISE)
       .filter((place) => place.reviews.length)
       .forEach(analyses.summarise);
+  }
+
+  // Three screens, in the order they appear: the form, the wait, then the places.
+  if (results.searching && !results.result) {
+    return <ResultsSkeleton count={AUTO_SUMMARISE} onCancel={results.changeSearch} />;
   }
 
   if (!results.result) {

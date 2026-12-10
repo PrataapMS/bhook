@@ -25,6 +25,8 @@ export function useSearch({ run, criteria }: { run: Run; criteria: Criteria }) {
       pushedRef.current = false;
       run.cancel();
       setResult(null);
+      // Going back mid-search cancels it, so the spinner must not be left running.
+      setSearching(false);
     }
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
@@ -35,18 +37,23 @@ export function useSearch({ run, criteria }: { run: Run; criteria: Criteria }) {
     const controller = run.start();
     setSearching(true);
     setError(null);
+    // Pushed before the request, not after it: the waiting screen is already on-screen,
+    // so Back has to lead somewhere, and leaving cancels the search.
+    if (!pushedRef.current) {
+      window.history.pushState({ bhook: "results" }, "");
+      pushedRef.current = true;
+    }
+
     try {
       const response = await api.search(criteria.toRequest(), controller.signal);
-      if (!pushedRef.current) {
-        window.history.pushState({ bhook: "results" }, "");
-        pushedRef.current = true;
-      }
       setResult(response);
       setPlaces(response.results);
       return response;
     } catch (e) {
       if (e instanceof Cancelled) return null;
       setError((e as Error).message);
+      // Nothing came back, so the form is where the person belongs: unwind the entry too.
+      if (pushedRef.current) window.history.back();
       return null;
     } finally {
       // A newer search has already taken over the spinner; don't clear it from under it.

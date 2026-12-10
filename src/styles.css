@@ -315,3 +315,25 @@ p { margin: 0; }
   /* biome-ignore lint/complexity/noImportantStyles: a reduced-motion override has to win over every rule above it. */
   * { transition: none !important; animation: none !important; }
 }
+
+/* Placeholder card shown while a search runs. Same shapes as a real slip, so nothing
+   jumps when the results arrive. */
+.slip--ghost { display: grid; gap: 0.75rem; }
+
+.ghost {
+  background: linear-gradient(90deg, var(--rule) 25%, var(--desk) 50%, var(--rule) 75%);
+  background-size: 300% 100%;
+  animation: ghost-sweep 1.4s ease-in-out infinite;
+  border-radius: 0.25rem;
+  height: 0.9rem;
+}
+
+.ghost--title { height: 1.4rem; width: 60%; }
+.ghost--facts { height: 2.5rem; }
+.ghost--line { width: 100%; }
+.ghost--short { width: 40%; }
+
+@keyframes ghost-sweep {
+  from { background-position: 100% 0; }
+  to { background-position: 0 0; }
+}

@@ -2,6 +2,7 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "./App";
+import { Cancelled } from "./api";
 import { makeAnalysis, makePlace, makeSearchResponse, renderWithUser } from "./test/render";
 
 vi.mock("./api", async (importOriginal) => ({
@@ -74,6 +75,57 @@ describe("searching", () => {
     mocked.search.mockResolvedValue(makeSearchResponse({ mock: true }));
     await searchFor();
     expect(await screen.findByText(/demo data/i)).toBeInTheDocument();
+  });
+});
+
+describe("while a search runs", () => {
+  /** A search that never answers, so the waiting screen stays put. */
+  function stall() {
+    let release: (value: unknown) => void = () => {};
+    mocked.search.mockImplementation(
+      (_req: unknown, signal?: AbortSignal) =>
+        new Promise((resolve, reject) => {
+          release = resolve;
+          signal?.addEventListener("abort", () => reject(new Cancelled()));
+        }),
+    );
+    return () => release(makeSearchResponse());
+  }
+
+  it("puts structure on screen straight away instead of a dead wait", async () => {
+    stall();
+    await searchFor();
+    expect(await screen.findByRole("heading", { name: /finding places/i })).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent(/reading the reviews/i);
+  });
+
+  it("swaps the placeholders for the real places when they land", async () => {
+    const release = stall();
+    await searchFor();
+    await screen.findByRole("heading", { name: /finding places/i });
+
+    release();
+
+    expect(await screen.findByRole("heading", { name: "Meghana Foods" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: /finding places/i })).not.toBeInTheDocument();
+  });
+
+  it("lets Back out of the wait, and gives up on the search", async () => {
+    stall();
+    await searchFor();
+    await screen.findByRole("heading", { name: /finding places/i });
+
+    history.back();
+
+    expect(await screen.findByRole("heading", { name: /where are you/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /find places/i })).toBeEnabled();
+  });
+
+  it("returns to the form with the reason when the search fails", async () => {
+    mocked.search.mockRejectedValue(new Error("google request failed (502)"));
+    await searchFor();
+    expect(await screen.findByRole("alert")).toHaveTextContent(/google request failed/i);
+    expect(screen.getByRole("button", { name: /find places/i })).toBeEnabled();
   });
 });
 
