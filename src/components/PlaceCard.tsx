@@ -20,6 +20,8 @@ interface Props {
   menu: MenuState;
   onAnalyze: () => void;
   onMenu: () => void;
+  /** Tapping Directions is the only signal we have that you actually went. */
+  onDirections: () => void;
 }
 
 const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
@@ -116,7 +118,7 @@ function MenuBlock({ menu, mustOrder, hasPrice }: { menu: MenuState; mustOrder: 
   );
 }
 
-export function PlaceCard({ place, rank, analysis, menu, onAnalyze, onMenu }: Props) {
+export function PlaceCard({ place, rank, analysis, menu, onAnalyze, onMenu, onDirections }: Props) {
   const price = priceLabel(place);
   const featured = rank === 1;
 
@@ -199,7 +201,7 @@ export function PlaceCard({ place, rank, analysis, menu, onAnalyze, onMenu }: Pr
 
       <div className="actions">
         {place.mapsUri && (
-          <a className="btn btn--primary" href={place.mapsUri} target="_blank" rel="noreferrer">
+          <a className="btn btn--primary" href={place.mapsUri} target="_blank" rel="noreferrer" onClick={onDirections}>
             Directions
           </a>
         )}

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { Criteria } from "../hooks/useCriteria";
 import { BUDGETS, CUISINES, DIETS, MEALS, RADII } from "../options";
 import { ChipGroup } from "./ChipGroup";
@@ -7,6 +8,8 @@ interface Props {
   searching: boolean;
   error: string | null;
   onSearch(): void;
+  /** The "how was it?" card, when there's a visit worth asking about. */
+  prompt?: ReactNode;
 }
 
 function locateLabel(status: Criteria["loc"]["status"]): string {
@@ -14,7 +17,7 @@ function locateLabel(status: Criteria["loc"]["status"]): string {
   return status === "ok" ? "Using your location" : "Use my location";
 }
 
-export function SearchForm({ criteria, searching, error, onSearch }: Props) {
+export function SearchForm({ criteria, searching, error, onSearch, prompt }: Props) {
   const { loc } = criteria;
 
   return (
@@ -23,6 +26,8 @@ export function SearchForm({ criteria, searching, error, onSearch }: Props) {
         <span className="wordmark">Bhook</span>
         <p className="hero__line">Tell it what you're craving. It reads the reviews so you don't have to.</p>
       </header>
+
+      {prompt}
 
       <section className="panel" aria-labelledby="where">
         <h2 id="where">Where are you?</h2>

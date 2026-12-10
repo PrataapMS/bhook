@@ -103,7 +103,7 @@ export function scorePlace(
     WEIGHTS.proximity * proximity +
     WEIGHTS.priceFit * fit +
     WEIGHTS.sentiment * sentiment;
-  return { adjustedRating, quality, relevance, proximity, priceFit: fit, sentiment, total };
+  return { adjustedRating, quality, relevance, proximity, priceFit: fit, sentiment, taste: 0, total };
 }
 
 export function rankPlaces(places: Place[], req: SearchRequest, center: LatLng): RankedPlace[] {

@@ -306,3 +306,74 @@ describe("location", () => {
     expect(within(panel).getByLabelText(/type an area/i)).toBeInTheDocument();
   });
 });
+
+describe("remembering visits", () => {
+  const ASK_AFTER_MS = 45 * 60 * 1000;
+
+  /** Puts a visit in the store that's old enough to be asked about. */
+  function loggedVisit(over: Record<string, unknown> = {}) {
+    const at = new Date(Date.now() - ASK_AFTER_MS - 1000).toISOString();
+    localStorage.setItem(
+      "bhook:visits",
+      JSON.stringify([
+        { id: `p1:${at}`, placeId: "p1", name: "Meghana Foods", cuisine: "Biryani", priceBand: "mid", at, ...over },
+      ]),
+    );
+  }
+
+  const stored = () => JSON.parse(localStorage.getItem("bhook:visits") ?? "[]");
+
+  it("logs the place when Directions is tapped, with nothing of Google's in it", async () => {
+    const { user } = await searchFor();
+    await user.click(await screen.findByRole("link", { name: /directions/i }));
+
+    expect(stored()).toHaveLength(1);
+    expect(stored()[0]).toMatchObject({ placeId: "p1", name: "Meghana Foods", cuisine: "Biryani" });
+    expect(stored()[0]).not.toHaveProperty("rating");
+  });
+
+  it("says nothing on launch when there's no visit to ask about", () => {
+    renderWithUser(<App />);
+    expect(screen.queryByText(/how was/i)).not.toBeInTheDocument();
+  });
+
+  it("asks how it went, once the meal has had time to happen", async () => {
+    loggedVisit();
+    renderWithUser(<App />);
+    expect(await screen.findByRole("heading", { name: /how was meghana foods/i })).toBeInTheDocument();
+  });
+
+  it("doesn't ask about a visit you've only just made", async () => {
+    const at = new Date().toISOString();
+    localStorage.setItem(
+      "bhook:visits",
+      JSON.stringify([{ id: `p1:${at}`, placeId: "p1", name: "Meghana Foods", cuisine: "Biryani", priceBand: "mid", at }]),
+    );
+    renderWithUser(<App />);
+    expect(screen.queryByText(/how was/i)).not.toBeInTheDocument();
+  });
+
+  it("records the verdict and the dish, and stops asking", async () => {
+    loggedVisit();
+    const { user } = renderWithUser(<App />);
+    await screen.findByRole("heading", { name: /how was meghana foods/i });
+
+    await user.type(screen.getByLabelText(/what did you have/i), "Boneless biryani");
+    await user.click(screen.getByRole("button", { name: /good/i }));
+
+    expect(stored()[0]).toMatchObject({ verdict: "up", dish: "Boneless biryani" });
+    expect(screen.queryByText(/how was/i)).not.toBeInTheDocument();
+  });
+
+  it("never asks twice about a visit that was waved away", async () => {
+    loggedVisit();
+    const { user, unmount } = renderWithUser(<App />);
+    await screen.findByRole("heading", { name: /how was meghana foods/i });
+    await user.click(screen.getByRole("button", { name: /i didn't go/i }));
+    expect(stored()[0]).toMatchObject({ dismissed: true });
+
+    unmount();
+    renderWithUser(<App />);
+    expect(screen.queryByText(/how was/i)).not.toBeInTheDocument();
+  });
+});

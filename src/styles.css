@@ -337,3 +337,8 @@ p { margin: 0; }
   from { background-position: 100% 0; }
   to { background-position: 0 0; }
 }
+
+/* The "how was it?" card, shown above the search form at most once per launch. */
+.prompt { border-left: 4px solid var(--carbon-ink); }
+.prompt__answers { display: flex; gap: 0.5rem; }
+.prompt__answers .btn { flex: 1; }

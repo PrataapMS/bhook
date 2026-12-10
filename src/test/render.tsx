@@ -28,7 +28,16 @@ export function makePlace(over: Partial<RankedPlace> = {}): RankedPlace {
   return {
     ...base,
     distanceKm: 0.8,
-    score: { adjustedRating: 4.3, quality: 0.8, relevance: 1, proximity: 0.7, priceFit: 1, sentiment: 0.5, total: 0.8 },
+    score: {
+      adjustedRating: 4.3,
+      quality: 0.8,
+      relevance: 1,
+      proximity: 0.7,
+      priceFit: 1,
+      sentiment: 0.5,
+      taste: 0,
+      total: 0.8,
+    },
     reasons: ["Only 800 m away"],
     ...over,
   };

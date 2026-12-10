@@ -16,6 +16,7 @@ interface Props {
   onRerank(): void;
   onAnalyze(place: RankedPlace): void;
   onMenu(place: RankedPlace): void;
+  onDirections(place: RankedPlace): void;
   onChooseModel(slug: string): void;
 }
 
@@ -73,6 +74,7 @@ export function Results(props: Props) {
                   menu={props.menuFor(place.id)}
                   onAnalyze={() => props.onAnalyze(place)}
                   onMenu={() => props.onMenu(place)}
+                  onDirections={() => props.onDirections(place)}
                 />
               </li>
             ))}

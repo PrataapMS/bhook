@@ -1,12 +1,14 @@
 import { Results } from "./components/Results";
 import { ResultsSkeleton } from "./components/ResultsSkeleton";
 import { SearchForm } from "./components/SearchForm";
+import { VisitPrompt } from "./components/VisitPrompt";
 import { useAnalyses } from "./hooks/useAnalyses";
 import { useCriteria } from "./hooks/useCriteria";
 import { useHealth } from "./hooks/useHealth";
 import { useMenus } from "./hooks/useMenus";
 import { useRun } from "./hooks/useRun";
 import { useSearch } from "./hooks/useSearch";
+import { useVisits } from "./hooks/useVisits";
 
 /** How many of the top places get their reviews read without being asked. */
 const AUTO_SUMMARISE = 3;
@@ -18,6 +20,7 @@ export function App() {
   const results = useSearch({ run, criteria });
   const analyses = useAnalyses({ run, model: activeModel, onSentiment: results.applySentiment });
   const menus = useMenus({ run, model: activeModel });
+  const visits = useVisits();
 
   async function search() {
     const response = await results.search();
@@ -36,7 +39,15 @@ export function App() {
   }
 
   if (!results.result) {
-    return <SearchForm criteria={criteria} searching={results.searching} error={results.error} onSearch={search} />;
+    return (
+      <SearchForm
+        criteria={criteria}
+        searching={results.searching}
+        error={results.error}
+        onSearch={search}
+        prompt={visits.asked && <VisitPrompt visit={visits.asked} onAnswer={visits.answer} onDismiss={visits.dismiss} />}
+      />
+    );
   }
 
   return (
@@ -54,6 +65,7 @@ export function App() {
       onRerank={results.reorder}
       onAnalyze={analyses.summarise}
       onMenu={menus.lookupMenu}
+      onDirections={(place) => visits.record(place, criteria.dish, criteria.budget)}
       onChooseModel={chooseModel}
     />
   );

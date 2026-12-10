@@ -65,6 +65,11 @@ export interface ScoreBreakdown {
   proximity: number;
   priceFit: number;
   sentiment: number;
+  /**
+   * Additive adjustment from your own visit history, applied on the device after the
+   * weighted score. Kept separate so it stays tunable and visible rather than baked in.
+   */
+  taste: number;
   total: number;
 }
 
@@ -136,6 +141,27 @@ export interface MenuResult {
   reason?: string;
   cached: boolean;
   mock: boolean;
+}
+
+/**
+ * One visit, logged on the device when you tap Directions. Google's place content is
+ * never stored: only the place ID and what you yourself said about it (spec 06).
+ */
+export interface Visit {
+  /** `${placeId}:${at}`, stable for the life of the visit. */
+  id: string;
+  placeId: string;
+  /** Your own label for the place, so history is readable without calling Google again. */
+  name: string;
+  /** What you were looking for when you went. */
+  cuisine: string;
+  priceBand: Budget;
+  /** ISO timestamp of the tap. */
+  at: string;
+  verdict?: "up" | "down";
+  dish?: string;
+  /** Set when you waved the question away, so it is never asked twice. */
+  dismissed?: boolean;
 }
 
 export interface HealthResponse {
