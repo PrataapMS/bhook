@@ -42,9 +42,11 @@ Built for India first: prices in ₹, veg and non-veg markers, local cuisines an
 | 🧠 **Review summaries** | An LLM reads recent reviews and returns a verdict, what to order, downsides, red flags and whether the place is getting worse. |
 | 🍛 **Menus and prices** | Fetched on tap from the restaurant's own site, with a web-search fallback. Every price shows where it came from. |
 | 🔁 **Re-rank with insights** | Once summaries arrive, re-order the list by what reviewers actually said. Never reshuffled behind your back. |
+| 👍 **Remembers your visits** | Tap Directions and Bhook logs it, then asks once how it went. Places you disliked drop out, ones you liked get a nudge, and the top 3 always keeps a slot for somewhere new. |
 | 📱 **Installable PWA** | Add to your home screen on Android or iPhone. Fast, app-like, no store needed. |
 | 🧪 **Demo mode** | Runs fully on generated data with no API keys, so you can try it in minutes. |
 | 🔒 **Keys stay server-side** | All API keys live in serverless functions, never in the browser. |
+| 🙈 **History stays yours** | Your visits are kept on your device, never sent anywhere, and clear in one tap. |
 
 <table>
   <tr>
@@ -136,8 +138,8 @@ flowchart LR
 ## Project layout
 
 ```
-src/                 React PWA. App.tsx holds the flow; components/ the building blocks.
-shared/              Types and ranking used by both UI and server.
+src/                 React PWA. App.tsx wires it up; hooks/ holds state, components/ the screens.
+shared/              Types, ranking and taste adjustments used by both UI and server.
 server/              Server-only code: Google and OpenRouter clients, menus, env, demo data.
 netlify/functions/   HTTP endpoints: /api/search, /api/analyze, /api/menu, /api/health
 scripts/             Key checker and README screenshot generator.
@@ -156,11 +158,11 @@ To host your own copy, see [docs/SETUP.md](docs/SETUP.md).
 
 ## Costs and limits
 
-Bhook is designed to run on free tiers for personal use. Each search is one Google Places call, review summaries are one small LLM call per place, and menus are fetched only when you tap. Set a daily quota on your Google key and a credit limit on your OpenRouter key; [SETUP](docs/SETUP.md) walks through both.
+Bhook is designed to run on free tiers for personal use. Each search is one Google Places call, review summaries are one small LLM call per place, and menus are fetched only when you tap. The API rate-limits itself per person and per day, so a shared link can't run up a bill. Set a daily quota on your Google key and a credit limit on your OpenRouter key; [SETUP](docs/SETUP.md) walks through both.
 
 ## Roadmap
 
-See [docs/ROADMAP.md](docs/ROADMAP.md) and the [project board](https://github.com/users/PrataapMS/projects/4). Next up: personalisation (remember how your visits went) and polish (lunch-time nudge, share a pick, offline results).
+See [docs/ROADMAP.md](docs/ROADMAP.md) and the [project board](https://github.com/users/PrataapMS/projects/4). Next up: polish (lunch-time nudge, share a pick, offline results).
 
 ## Contributing
 

@@ -33,7 +33,7 @@ src/App.tsx ── POST /api/search  ──▶ netlify/functions/search.ts ─�
             ── GET  /api/health  ──▶ netlify/functions/health.ts (live vs mock, allowed models)
 ```
 
-- **Layers.** `netlify/functions/*` are thin Netlify Functions v2 handlers, routed by `export const config = { path }` (there is no redirects file). Each handler validates and clamps input, then calls into `server/`. `server/` is server-only: env, HTTP helpers, Google and OpenRouter clients, demo data. `shared/` holds the types and ranking used by both the UI and the server. `src/` is the React UI: `App.tsx` only wires things together, `hooks/` holds the state (`useCriteria` the form, `useSearch` the results session and history, `useAnalyses` and `useMenus` the per-place LLM work, `useRun` the shared cancellation scope), `components/` holds the two screens, and `api.ts` is the fetch client.
+- **Layers.** `netlify/functions/*` are thin Netlify Functions v2 handlers, routed by `export const config = { path }` (there is no redirects file). Each handler validates and clamps input, then calls into `server/`. `server/` is server-only: env, HTTP helpers, Google and OpenRouter clients, demo data. `shared/` holds the types, the ranking and the taste adjustments used by both the UI and the server. `src/` is the React UI: `App.tsx` only wires things together, `hooks/` holds the state (`useCriteria` the form, `useSearch` the results session and history, `useAnalyses` and `useMenus` the per-place LLM work, `useRun` the shared cancellation scope), `components/` holds the two screens, and `api.ts` is the fetch client.
 - **Reviews travel through the client.** `/api/search` returns places together with their Google reviews. The UI auto-summarises the top 3 (`AUTO_SUMMARISE`) by POSTing those reviews back to `/api/analyze`, which avoids a second paid Google call. Because the client sends them, the server re-caps and sanitises them. The returned `sentiment` re-scores a place client-side through `withSentiment()` in `shared/ranking.ts`.
 - **Ranking** (`shared/ranking.ts`, spec in `docs/specs/02`): hard filters, then a weighted score made of a Bayesian rating (`PRIOR_REVIEWS` against a review-weighted area mean), Google's relevance order (`searchRank`), proximity, budget fit (INR bands) and sentiment. `WEIGHTS` must sum to 1. An `undefined` attribute from Google means "unknown" and must not filter a place out.
 - **Demo mode per service.** `server/env.ts` is the only place that reads `process.env`. An empty `GOOGLE_PLACES_API_KEY` makes Google calls return generated places from `server/mocks.ts`. An empty `OPENROUTER_API_KEY` returns mock summaries. `USE_MOCKS=true` forces both. Responses carry `mock: true` so the UI can show a "Demo data" notice.
@@ -49,12 +49,14 @@ src/App.tsx ── POST /api/search  ──▶ netlify/functions/search.ts ─�
 - **Review text is untrusted input to the LLM.** The system prompt treats it as data, and output is rendered only as text.
 - **Service worker:** `vite.config.ts` excludes `/api/` from navigation fallback, and the SW must never cache API responses.
 - **Honest output:** show missing data as missing; never guess it.
+- **Visit history is on-device.** `src/visits.ts` is the only writer, `localStorage` the only store, and `shared/taste.ts` turns the log into bounded, explained ranking adjustments applied in the client after the server's ranking. It must never be sent to a function, and it must never hold Google's place content.
+- **Rate limits:** `server/rateLimit.ts` guards the three paid routes, per IP and with a global daily cap. It fails open if Netlify Blobs is unavailable, so a counter outage never blocks a search.
 
 ## Docs
 
 Public (committed): `README.md`, `docs/ROADMAP.md` (features and roadmap), `docs/SETUP.md` (manual account steps), `docs/DISTRIBUTION.md` (README, screenshots, release checklist), `CONTRIBUTING.md`, `SECURITY.md`.
 
-Local only (gitignored, may be absent in a fresh clone): `docs/PLAN.md` (phases, status, definitions of done) and `docs/specs/` (design decisions). Phases 0 to 3 are built; personalisation (Phase 4) exists only as a spec in `docs/specs/05`. Read the relevant spec, if present, before you implement a phase.
+Local only (gitignored, may be absent in a fresh clone): `docs/PLAN.md` (phases, status, definitions of done) and `docs/specs/` (design decisions). Phases 0 to 4 are built; Phase 4 (personalisation) is entirely on-device, see `docs/specs/05`. Read the relevant spec, if present, before you implement a phase.
 
 ## Working rules (apply in every session)
 
