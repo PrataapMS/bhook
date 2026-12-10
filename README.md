@@ -129,6 +129,7 @@ flowchart LR
 | `npm run dev` | UI and functions on port 8888, loads `.env` |
 | `npm test` | Unit tests (Vitest) |
 | `npm run typecheck` | TypeScript across UI, server and functions |
+| `npm run lint` | Lint and format check (Biome) |
 | `npm run build` | Production build into `dist/` (PWA manifest and service worker) |
 | `npm run check:keys` | Free checks that your keys work and models exist |
 

@@ -4,7 +4,18 @@ import type { AnalyzeRequest, LatLng, MenuMethod, MenuRequest, MenuResult, Place
 
 export const DEMO_CENTER: LatLng & { label: string } = { lat: 12.9352, lng: 77.6245, label: "Koramangala, Bengaluru (demo)" };
 
-type Seed = [name: string, dKm: number, bearingDeg: number, rating: number, count: number, min: number, max: number, veg: boolean, dish: string, tags: string];
+type Seed = [
+  name: string,
+  dKm: number,
+  bearingDeg: number,
+  rating: number,
+  count: number,
+  min: number,
+  max: number,
+  veg: boolean,
+  dish: string,
+  tags: string,
+];
 
 const SEEDS: Seed[] = [
   ["Meghana Corner Kitchen", 0.6, 30, 4.4, 3120, 350, 600, false, "chicken biryani", "biryani andhra north indian"],
@@ -56,9 +67,24 @@ export function mockPlaces(center: LatLng, cuisine = ""): Place[] {
       category: "Restaurant",
       searchRank: i,
       reviews: [
-        { rating: 5, text: `The ${dish} is the reason to come. Generous portions.`, author: "Demo reviewer", when: "2 weeks ago" },
-        { rating: 4, text: `Good ${dish}, but expect a 20 minute wait at peak lunch.`, author: "Demo reviewer", when: "1 month ago" },
-        { rating: 3, text: "Service was slow on a weekend and the AC wasn't working.", author: "Demo reviewer", when: "3 months ago" },
+        {
+          rating: 5,
+          text: `The ${dish} is the reason to come. Generous portions.`,
+          author: "Demo reviewer",
+          when: "2 weeks ago",
+        },
+        {
+          rating: 4,
+          text: `Good ${dish}, but expect a 20 minute wait at peak lunch.`,
+          author: "Demo reviewer",
+          when: "1 month ago",
+        },
+        {
+          rating: 3,
+          text: "Service was slow on a weekend and the AC wasn't working.",
+          author: "Demo reviewer",
+          when: "3 months ago",
+        },
       ],
     };
   });

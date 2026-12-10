@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { LIMITS, checkRateLimit, clientIp, windowStart } from "./rateLimit";
+import { checkRateLimit, clientIp, LIMITS, windowStart } from "./rateLimit";
 
 /** Standalone counter so tests never touch Blobs or shared module state. */
 function fakeCounter() {
@@ -20,7 +20,9 @@ describe("clientIp", () => {
   const req = (headers: Record<string, string>) => new Request("https://x/api/search", { headers });
 
   it("prefers Netlify's client IP header", () => {
-    expect(clientIp(req({ "x-nf-client-connection-ip": "203.0.113.7", "x-forwarded-for": "198.51.100.1" }))).toBe("203.0.113.7");
+    expect(clientIp(req({ "x-nf-client-connection-ip": "203.0.113.7", "x-forwarded-for": "198.51.100.1" }))).toBe(
+      "203.0.113.7",
+    );
   });
 
   it("takes the first hop of x-forwarded-for", () => {

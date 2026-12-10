@@ -47,7 +47,7 @@ async function call<T>(path: string, { timeoutMs, signal, ...init }: Options): P
     const err = body as ApiError | null;
     // A 429's detail already says what happened and when to retry; the prefix would just repeat it.
     if (res.status === 429 && err?.detail) throw new Error(err.detail);
-    throw new Error(err?.detail ? `${err.error}: ${err.detail}` : err?.error ?? `Request failed (${res.status})`);
+    throw new Error(err?.detail ? `${err.error}: ${err.detail}` : (err?.error ?? `Request failed (${res.status})`));
   }
   return body as T;
 }

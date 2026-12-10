@@ -23,7 +23,16 @@ beforeEach(() => {
   mocked.health.mockResolvedValue(HEALTH);
   mocked.search.mockResolvedValue(makeSearchResponse());
   mocked.analyze.mockResolvedValue(makeAnalysis());
-  mocked.menu.mockResolvedValue({ status: "not_found", items: [], sources: [], asOf: "2026-01-01", method: "website", model: "m", cached: false, mock: false });
+  mocked.menu.mockResolvedValue({
+    status: "not_found",
+    items: [],
+    sources: [],
+    asOf: "2026-01-01",
+    method: "website",
+    model: "m",
+    cached: false,
+    mock: false,
+  });
 });
 
 /** Fills in an area and runs a search, which is the path that needs no geolocation. */
@@ -159,7 +168,16 @@ describe("review summaries", () => {
 describe("menus", () => {
   it("falls back to a web search only when the website has nothing", async () => {
     mocked.menu
-      .mockResolvedValueOnce({ status: "not_found", items: [], sources: [], asOf: "2026-01-01", method: "website", model: "m", cached: false, mock: false })
+      .mockResolvedValueOnce({
+        status: "not_found",
+        items: [],
+        sources: [],
+        asOf: "2026-01-01",
+        method: "website",
+        model: "m",
+        cached: false,
+        mock: false,
+      })
       .mockResolvedValueOnce({
         status: "found",
         items: [{ name: "Chicken biryani", price: 320 }],

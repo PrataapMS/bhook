@@ -312,5 +312,6 @@ p { margin: 0; }
 .footer { margin-top: 2rem; display: grid; gap: 1rem; font-size: var(--step--1); color: var(--ink-soft); }
 
 @media (prefers-reduced-motion: reduce) {
+  /* biome-ignore lint/complexity/noImportantStyles: a reduced-motion override has to win over every rule above it. */
   * { transition: none !important; animation: none !important; }
 }

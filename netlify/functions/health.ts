@@ -1,7 +1,7 @@
 import type { Config } from "@netlify/functions";
-import type { HealthResponse } from "../../shared/types";
 import { env } from "../../server/env";
 import { json } from "../../server/http";
+import type { HealthResponse } from "../../shared/types";
 
 // Reports which services are live vs demo. Never returns keys.
 export default async () => {

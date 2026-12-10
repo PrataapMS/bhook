@@ -1,8 +1,8 @@
 // Phase 3: menu lookup (spec docs/specs/04). Cheapest source first: the restaurant's own
 // website, then (in a separate request, so each stays inside the function timeout) web search.
 import type { MenuItem, MenuMethod, MenuRequest, MenuResult } from "../shared/types";
-import { complete, extractJson, resolveModel, type Citation } from "./openrouter";
-import { PageError, fetchPage, findMenuLinks, htmlToText, looksLikeMenu } from "./webpage";
+import { type Citation, complete, extractJson, resolveModel } from "./openrouter";
+import { fetchPage, findMenuLinks, htmlToText, looksLikeMenu, PageError } from "./webpage";
 
 export const MAX_ITEMS = 30;
 const MAX_TEXT_CHARS = 12_000;
@@ -89,7 +89,10 @@ export function normaliseItems(raw: unknown): MenuItem[] {
     const name = clean(o.name, 80);
     if (!name || seen.has(name.toLowerCase())) continue;
     seen.add(name.toLowerCase());
-    const price = typeof o.price === "number" && Number.isFinite(o.price) && o.price > 0 && o.price < 100_000 ? Math.round(o.price) : undefined;
+    const price =
+      typeof o.price === "number" && Number.isFinite(o.price) && o.price > 0 && o.price < 100_000
+        ? Math.round(o.price)
+        : undefined;
     const section = clean(o.section, 40) || undefined;
     out.push({ name, price, section, veg: typeof o.veg === "boolean" ? o.veg : undefined });
     if (out.length >= MAX_ITEMS) break;
@@ -114,7 +117,8 @@ function build(method: MenuMethod, model: string, raw: unknown, sources: Citatio
   const items = normaliseItems(o.items);
   const priceNote = clean(o.priceNote, 120) || undefined;
   const status = menuStatus(items, priceNote);
-  if (status === "not_found") return notFound(method, model, method === "website" ? "No menu on the website" : "No menu found online");
+  if (status === "not_found")
+    return notFound(method, model, method === "website" ? "No menu on the website" : "No menu found online");
   return { status, items, priceNote, sources, asOf: today(), method, model, cached: false, mock: false };
 }
 

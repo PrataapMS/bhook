@@ -2,7 +2,11 @@ import type { MenuItem } from "../shared/types";
 
 export const MENU_PREVIEW = 8;
 
-const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+const norm = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
 
 /** True when a menu item is one the review summary said to order ("Chicken Biryani (Full)" ~ "chicken biryani"). */
 export function isMustOrder(item: string, mustOrder: string[]): boolean {

@@ -1,11 +1,11 @@
 import type { Config } from "@netlify/functions";
-import type { MenuMethod, MenuRequest } from "../../shared/types";
 import { env } from "../../server/env";
 import { fail, handleError, json, readJson } from "../../server/http";
 import { menuFromWebSearch, menuFromWebsite } from "../../server/menu";
 import { readMenu, writeMenu } from "../../server/menuCache";
 import { mockMenu } from "../../server/mocks";
 import { rateLimitGuard } from "../../server/rateLimit";
+import type { MenuMethod, MenuRequest } from "../../shared/types";
 
 /** Under netlify dev's 30 s sync limit, leaving room to respond. */
 const BUDGET_MS = 25_000;

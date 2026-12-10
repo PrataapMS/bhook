@@ -35,9 +35,14 @@ async function checkOpenRouter() {
   const { data } = await res.json();
   ok(`Key works${data?.limit != null ? `, limit $${data.limit}` : ", no spend limit set (set one!)"}`);
 
-  const models = (process.env.OPENROUTER_ALLOWED_MODELS || "").split(",").map((s) => s.trim()).filter(Boolean);
+  const models = (process.env.OPENROUTER_ALLOWED_MODELS || "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
   const wanted = [...new Set([process.env.OPENROUTER_MODEL_REVIEWS || "anthropic/claude-haiku-4.5", ...models])];
-  const list = await fetch("https://openrouter.ai/api/v1/models").then((r) => r.json()).catch(() => null);
+  const list = await fetch("https://openrouter.ai/api/v1/models")
+    .then((r) => r.json())
+    .catch(() => null);
   const ids = new Set((list?.data ?? []).map((m) => m.id));
   for (const m of wanted) {
     if (ids.has(m)) ok(`Model available: ${m}`);

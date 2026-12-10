@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import { withSentiment } from "../shared/ranking";
 import type { Budget, Diet, HealthResponse, LatLng, Meal, RankedPlace, SearchResponse } from "../shared/types";
 import { cacheKey, readCached, writeCached } from "./analysisCache";
-import { Cancelled, api } from "./api";
+import { api, Cancelled } from "./api";
 import { ChipGroup } from "./components/ChipGroup";
 import { type AnalysisState, type MenuState, PlaceCard } from "./components/PlaceCard";
-import { BUDGETS, CUISINES, DIETS, MEALS, RADII, defaultMeal } from "./options";
+import { BUDGETS, CUISINES, DIETS, defaultMeal, MEALS, RADII } from "./options";
 
 const AUTO_SUMMARISE = 3;
 const MODEL_KEY = "bhook:model";
@@ -27,7 +27,11 @@ const storage = {
   },
 };
 
-type LocState = { status: "none" } | { status: "locating" } | { status: "ok"; pos: LatLng } | { status: "error"; message: string };
+type LocState =
+  | { status: "none" }
+  | { status: "locating" }
+  | { status: "ok"; pos: LatLng }
+  | { status: "error"; message: string };
 
 export function App() {
   const [loc, setLoc] = useState<LocState>({ status: "none" });
@@ -61,16 +65,20 @@ export function App() {
 
   useEffect(() => {
     const controller = new AbortController();
-    api.health(controller.signal)
+    api
+      .health(controller.signal)
       .then(setHealth)
       .catch(() => setHealth(null));
     return () => controller.abort();
   }, []);
 
   useEffect(() => {
+    // Only refs and setters here, so the listener is registered once and never goes stale.
     function onPopState() {
       pushedRef.current = false;
-      closeResults();
+      runRef.current?.abort();
+      runRef.current = null;
+      setResult(null);
     }
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
@@ -156,7 +164,13 @@ export function App() {
   // Never automatic: the web-search step is the most expensive call in the app (spec 04).
   async function lookupMenu(place: RankedPlace) {
     const set = (m: MenuState) => setMenus((all) => ({ ...all, [place.id]: m }));
-    const req = { placeId: place.id, name: place.name, address: place.address, websiteUri: place.websiteUri, model: activeModel };
+    const req = {
+      placeId: place.id,
+      name: place.name,
+      address: place.address,
+      websiteUri: place.websiteUri,
+      model: activeModel,
+    };
     const signal = runRef.current?.signal;
     set({ status: "loading", stage: "website" });
     try {
@@ -199,7 +213,10 @@ export function App() {
       setAnalyses({});
       setMenus({});
       requestAnimationFrame(() => resultsRef.current?.focus());
-      res.results.slice(0, AUTO_SUMMARISE).filter((p) => p.reviews.length).forEach(summarise);
+      res.results
+        .slice(0, AUTO_SUMMARISE)
+        .filter((p) => p.reviews.length)
+        .forEach(summarise);
     } catch (e) {
       if (e instanceof Cancelled) return;
       setError((e as Error).message);
@@ -312,13 +329,23 @@ export function App() {
 
       <section className="panel" aria-labelledby="what">
         <h2 id="what">What do you feel like eating?</h2>
-        <ChipGroup label="Cuisine" options={CUISINES} value={customDish ? "__custom" : cuisine} onChange={(v) => {
-          setCuisine(v);
-          setCustomDish("");
-        }} />
+        <ChipGroup
+          label="Cuisine"
+          options={CUISINES}
+          value={customDish ? "__custom" : cuisine}
+          onChange={(v) => {
+            setCuisine(v);
+            setCustomDish("");
+          }}
+        />
         <label className="field">
           <span>Or name a dish</span>
-          <input value={customDish} onChange={(e) => setCustomDish(e.target.value)} placeholder="Ghee roast dosa" autoComplete="off" />
+          <input
+            value={customDish}
+            onChange={(e) => setCustomDish(e.target.value)}
+            placeholder="Ghee roast dosa"
+            autoComplete="off"
+          />
         </label>
         <ChipGroup label="When" options={MEALS} value={meal} onChange={setMeal} />
         <ChipGroup label="Budget per person" options={BUDGETS} value={budget} onChange={setBudget} />
@@ -327,7 +354,11 @@ export function App() {
       </section>
 
       <div className="cta">
-        {error && <p className="error" role="alert">{error}</p>}
+        {error && (
+          <p className="error" role="alert">
+            {error}
+          </p>
+        )}
         <button type="button" className="btn btn--primary btn--wide" onClick={search} disabled={!canSearch || searching}>
           {searching ? "Searching…" : canSearch ? "Find places" : "Add a location to search"}
         </button>

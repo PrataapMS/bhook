@@ -87,9 +87,10 @@ function blobCounter(): Counter {
   const store = getStore("ratelimit");
   return {
     async get(key, now) {
-      const entry = (await store.get(key, { type: "json", consistency: "strong" })) as
-        | { count: number; expiresAt: number }
-        | null;
+      const entry = (await store.get(key, { type: "json", consistency: "strong" })) as {
+        count: number;
+        expiresAt: number;
+      } | null;
       return entry && entry.expiresAt > now ? entry.count : 0;
     },
     async set(key, value, expiresAt) {
@@ -145,7 +146,6 @@ function pickCounter(): Counter {
     return memoryCounter;
   }
 }
-
 
 /** Readable wait: the UI shows this straight to the person. */
 function waitLabel(seconds: number): string {

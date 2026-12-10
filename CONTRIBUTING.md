@@ -17,7 +17,7 @@ npm run dev          # http://localhost:8888
 Before you open a pull request:
 
 ```bash
-npm run typecheck && npm test && npm run build
+npm run lint && npm run typecheck && npm test && npm run build
 ```
 
 ## Guidelines

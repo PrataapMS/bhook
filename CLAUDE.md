@@ -13,11 +13,13 @@ npm run dev                      # Netlify Dev on http://localhost:8888: Vite UI
 npm test                         # Vitest (all tests)
 npx vitest run shared/ranking.test.ts -t "priceFit"   # single file / single test by name
 npm run typecheck                # tsc --noEmit across src, shared, server, netlify/functions
+npm run lint                     # Biome: lint and format check
+npm run format                   # Biome: apply safe fixes
 npm run build                    # vite build to dist/ (PWA manifest + service worker)
 npm run check:keys               # verifies Google + OpenRouter keys at zero cost
 ```
 
-There is no linter configured. Use port 8888, not Vite's 5173: plain `vite` has no `/api/*` routes.
+Biome handles linting and formatting; `src/styles.css` is excluded from the formatter on purpose (single-property rules stay on one line). Use port 8888, not Vite's 5173: plain `vite` has no `/api/*` routes.
 
 ## Architecture
 
@@ -73,7 +75,7 @@ At the start of a session, unless the user gives a specific task:
 
 - Author is the repo owner only. Never add `Co-Authored-By` or any other trailer.
 - Short imperative subject (about 50 chars, no trailing period) and a one or two line body saying what changed and why.
-- One logical change per commit. Run `npm run typecheck && npm test` first.
+- One logical change per commit. Run `npm run lint && npm run typecheck && npm test` first.
 - Never commit `docs/PLAN.md`, `docs/specs/`, `CLAUDE.local.md`, `.env` or other local planning notes. Public docs describe features and roadmap, never internal decisions, rationale or per-call costs.
 - Commit and push only when the user asks. `main` is protected by a ruleset: only the owner can push; no force-push or deletion.
 

@@ -2,12 +2,18 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("node:dns/promises", () => ({ lookup: vi.fn(async () => [{ address: "93.184.216.34", family: 4 }]) }));
 
-const { areaFrom, menuFromWebSearch, menuFromWebsite, menuStatus, normaliseItems, usableWebsite, MAX_ITEMS } = await import("./menu");
+const { areaFrom, menuFromWebSearch, menuFromWebsite, menuStatus, normaliseItems, usableWebsite, MAX_ITEMS } = await import(
+  "./menu"
+);
 const { shouldCache } = await import("./menuCache");
 
 afterEach(() => vi.unstubAllGlobals());
 
-const req = { placeId: "p1", name: "Andhra Spice Mess", address: "12, 5th Cross, Koramangala 4th Block, Bengaluru, Karnataka 560034, India" };
+const req = {
+  placeId: "p1",
+  name: "Andhra Spice Mess",
+  address: "12, 5th Cross, Koramangala 4th Block, Bengaluru, Karnataka 560034, India",
+};
 
 describe("helpers", () => {
   it("areaFrom drops street, state+pin and country", () => {
@@ -100,7 +106,10 @@ describe("menuFromWebsite", () => {
   });
 
   it("treats an unreachable site as not_found, not an error", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => new Response("", { status: 503 })));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response("", { status: 503 })),
+    );
     const r = await menuFromWebsite({ ...req, websiteUri: "https://andhraspice.in/" }, new AbortController().signal);
     expect(r).toMatchObject({ status: "not_found", reason: "Website returned 503" });
   });
@@ -129,11 +138,18 @@ describe("menuFromWebSearch", () => {
     });
     vi.stubGlobal("fetch", fetch);
     const r = await menuFromWebSearch(req, new AbortController().signal);
-    expect(r).toMatchObject({ status: "partial", method: "web_search", sources: [{ url: "https://blog.example/andhra", title: "Review" }] });
+    expect(r).toMatchObject({
+      status: "partial",
+      method: "web_search",
+      sources: [{ url: "https://blog.example/andhra", title: "Review" }],
+    });
   });
 
   it("refuses items that have no citation", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => llm({ items, priceNote: "" })));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => llm({ items, priceNote: "" })),
+    );
     const r = await menuFromWebSearch(req, new AbortController().signal);
     expect(r).toMatchObject({ status: "not_found", items: [], reason: "No sources found online" });
   });

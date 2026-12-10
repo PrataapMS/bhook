@@ -1,10 +1,10 @@
 import type { Config } from "@netlify/functions";
-import type { AnalyzeRequest } from "../../shared/types";
 import { env } from "../../server/env";
 import { fail, handleError, json, readJson } from "../../server/http";
 import { mockAnalysis } from "../../server/mocks";
 import { analyzeReviews } from "../../server/openrouter";
 import { rateLimitGuard } from "../../server/rateLimit";
+import type { AnalyzeRequest } from "../../shared/types";
 
 export default async (req: Request) => {
   if (req.method !== "POST") return fail(405, "Use POST");

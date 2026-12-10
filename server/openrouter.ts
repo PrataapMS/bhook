@@ -56,9 +56,7 @@ export async function complete(opts: ChatOptions): Promise<{ content: string; ci
         { role: "system", content: opts.system },
         { role: "user", content: opts.user },
       ],
-      ...(opts.schema
-        ? { response_format: { type: "json_schema", json_schema: { ...opts.schema, strict: true } } }
-        : {}),
+      ...(opts.schema ? { response_format: { type: "json_schema", json_schema: { ...opts.schema, strict: true } } } : {}),
       ...(opts.plugins ? { plugins: opts.plugins } : {}),
     }),
   });

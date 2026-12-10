@@ -33,6 +33,7 @@ await page.screenshot({ path: `${OUT}/screen-home.png` });
 
 await clickText("Find places");
 await page.waitForSelector(".list");
+// biome-ignore lint/performance/useDomNodeTextContent: this runs in the page, and innerText is what skips hidden nodes.
 await page.waitForFunction(() => !document.body.innerText.includes("Reading the reviews"), { timeout: 20000 });
 await pause(500);
 await page.evaluate(() => window.scrollTo(0, 0));
@@ -59,7 +60,10 @@ background:linear-gradient(135deg,#1F2A5A 0%,#2c3a78 55%,#F6C9D3 140%)}
 <div class="p"><img src="${img("home")}"></div><div class="p m"><img src="${img("results")}"></div>
 ${third ? `<div class="p"><img src="${img("menu")}"></div>` : ""}</div>`;
 
-for (const [file, w, h, third] of [["hero", 1600, 760, true], ["social-preview", 1280, 640, false]]) {
+for (const [file, w, h, third] of [
+  ["hero", 1600, 760, true],
+  ["social-preview", 1280, 640, false],
+]) {
   const p = await browser.newPage();
   await p.setViewport({ width: w, height: h, deviceScaleFactor: 1 });
   await p.setContent(composite(w, h, third), { waitUntil: "load" });

@@ -19,7 +19,10 @@ function header(name: string): string {
 const csp = header("Content-Security-Policy");
 
 const directive = (name: string): string[] => {
-  const found = csp.split(";").map((d) => d.trim()).find((d) => d === name || d.startsWith(`${name} `));
+  const found = csp
+    .split(";")
+    .map((d) => d.trim())
+    .find((d) => d === name || d.startsWith(`${name} `));
   return found ? found.split(/\s+/).slice(1) : [];
 };
 

@@ -1,11 +1,11 @@
 import type { Config } from "@netlify/functions";
-import { rankPlaces } from "../../shared/ranking";
-import type { SearchRequest, SearchResponse } from "../../shared/types";
 import { env } from "../../server/env";
 import { fail, handleError, json, readJson } from "../../server/http";
 import { DEMO_CENTER, mockPlaces } from "../../server/mocks";
 import { buildQuery, resolveArea, searchRestaurants } from "../../server/places";
 import { rateLimitGuard } from "../../server/rateLimit";
+import { rankPlaces } from "../../shared/ranking";
+import type { SearchRequest, SearchResponse } from "../../shared/types";
 
 const MEALS = ["now", "lunch", "dinner"];
 const DIETS = ["any", "veg", "jain"];

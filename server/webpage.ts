@@ -67,12 +67,14 @@ export async function assertPublicUrl(raw: string | URL): Promise<URL> {
   if (host === "localhost" || host.endsWith(".localhost") || host.endsWith(".internal")) {
     throw new PageError("Private host");
   }
-  const addresses = isIP(host) ? [host] : await lookup(host, { all: true }).then(
-    (r) => r.map((a) => a.address),
-    () => {
-      throw new PageError("Website's domain doesn't resolve");
-    },
-  );
+  const addresses = isIP(host)
+    ? [host]
+    : await lookup(host, { all: true }).then(
+        (r) => r.map((a) => a.address),
+        () => {
+          throw new PageError("Website's domain doesn't resolve");
+        },
+      );
   if (addresses.length === 0 || !addresses.every(isPublicAddress)) throw new PageError("Private host");
   return url;
 }
@@ -203,7 +205,8 @@ export function findMenuLinks(html: string, baseUrl: string): string[] {
     if (href.toString() === base.toString()) continue;
     const text = htmlToText(m[2]).toLowerCase();
     const path = href.pathname.toLowerCase();
-    const score = (path.includes("menu") ? 2 : 0) + (/\bmenu\b/.test(text) ? 2 : 0) + (/food|dishes|order/.test(path + text) ? 1 : 0);
+    const score =
+      (path.includes("menu") ? 2 : 0) + (/\bmenu\b/.test(text) ? 2 : 0) + (/food|dishes|order/.test(path + text) ? 1 : 0);
     if (score >= 2) scored.set(href.toString(), Math.max(score, scored.get(href.toString()) ?? 0));
   }
   return [...scored.entries()].sort((a, b) => b[1] - a[1]).map(([u]) => u);

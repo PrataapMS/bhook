@@ -8,15 +8,28 @@ vi.mock("node:dns/promises", () => ({
   }),
 }));
 
-const { PageError, assertPublicUrl, fetchPage, findMenuLinks, htmlToText, isPublicAddress, looksLikeMenu } = await import("./webpage");
+const { PageError, assertPublicUrl, fetchPage, findMenuLinks, htmlToText, isPublicAddress, looksLikeMenu } = await import(
+  "./webpage"
+);
 
 afterEach(() => vi.unstubAllGlobals());
 
 describe("isPublicAddress", () => {
-  it.each(["127.0.0.1", "10.0.0.5", "172.20.1.1", "192.168.1.1", "169.254.169.254", "100.64.0.1", "0.0.0.0", "::1", "fd00::1", "fe80::1", "::ffff:127.0.0.1", "::ffff:a9fe:a9fe", "not-an-ip"])(
-    "blocks %s",
-    (ip) => expect(isPublicAddress(ip)).toBe(false),
-  );
+  it.each([
+    "127.0.0.1",
+    "10.0.0.5",
+    "172.20.1.1",
+    "192.168.1.1",
+    "169.254.169.254",
+    "100.64.0.1",
+    "0.0.0.0",
+    "::1",
+    "fd00::1",
+    "fe80::1",
+    "::ffff:127.0.0.1",
+    "::ffff:a9fe:a9fe",
+    "not-an-ip",
+  ])("blocks %s", (ip) => expect(isPublicAddress(ip)).toBe(false));
   it.each(["93.184.216.34", "8.8.8.8", "2606:4700::1111"])("allows %s", (ip) => expect(isPublicAddress(ip)).toBe(true));
 });
 
@@ -56,10 +69,19 @@ describe("fetchPage", () => {
   });
 
   it("rejects PDFs and returns HTML", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => new Response("%PDF", { headers: { "content-type": "application/pdf" } })));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response("%PDF", { headers: { "content-type": "application/pdf" } })),
+    );
     await expect(fetchPage("https://restaurant.example/menu.pdf")).rejects.toThrow("PDF");
-    vi.stubGlobal("fetch", vi.fn(async () => new Response("<p>hi</p>", { headers: { "content-type": "text/html" } })));
-    await expect(fetchPage("https://restaurant.example/")).resolves.toEqual({ url: "https://restaurant.example/", html: "<p>hi</p>" });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response("<p>hi</p>", { headers: { "content-type": "text/html" } })),
+    );
+    await expect(fetchPage("https://restaurant.example/")).resolves.toEqual({
+      url: "https://restaurant.example/",
+      html: "<p>hi</p>",
+    });
   });
 });
 

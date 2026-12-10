@@ -1,5 +1,5 @@
 import type { MenuResult, RankedPlace, ReviewAnalysis } from "../../shared/types";
-import { MENU_PREVIEW, groupMenu, hostOf, isMustOrder } from "../menu";
+import { groupMenu, hostOf, isMustOrder, MENU_PREVIEW } from "../menu";
 
 export type AnalysisState =
   | { status: "idle" }
@@ -33,7 +33,7 @@ function priceLabel(p: RankedPlace): string | null {
     PRICE_LEVEL_EXPENSIVE: "₹₹₹",
     PRICE_LEVEL_VERY_EXPENSIVE: "₹₹₹₹",
   };
-  return p.priceLevel ? map[p.priceLevel] ?? null : null;
+  return p.priceLevel ? (map[p.priceLevel] ?? null) : null;
 }
 
 function distanceLabel(km: number) {
@@ -49,7 +49,9 @@ function MenuBlock({ menu, mustOrder, hasPrice }: { menu: MenuState; mustOrder: 
   if (menu.status === "idle") return null;
   if (menu.status === "loading") {
     return (
-      <p className="muted">{menu.stage === "website" ? "Checking the restaurant's website…" : "Searching the web for a menu…"}</p>
+      <p className="muted">
+        {menu.stage === "website" ? "Checking the restaurant's website…" : "Searching the web for a menu…"}
+      </p>
     );
   }
   if (menu.status === "error") return <p className="error">{menu.message}</p>;
@@ -88,7 +90,9 @@ function MenuBlock({ menu, mustOrder, hasPrice }: { menu: MenuState; mustOrder: 
                     {item.name}
                     {pick && <span className="menu__tag">reviewers' pick</span>}
                   </span>
-                  <span className="menu__price">{item.price != null ? inr(item.price) : <span className="muted">no price</span>}</span>
+                  <span className="menu__price">
+                    {item.price != null ? inr(item.price) : <span className="muted">no price</span>}
+                  </span>
                 </li>
               );
             })}
@@ -119,7 +123,8 @@ export function PlaceCard({ place, rank, analysis, menu, onAnalyze, onMenu }: Pr
   return (
     <article className={featured ? "slip slip--featured" : "slip"} aria-labelledby={`p-${place.id}`}>
       <div className="slip__head">
-        <span className="slip__rank" aria-label={`Rank ${rank}`}>
+        <span className="slip__rank">
+          <span className="sr-only">Rank </span>
           {rank}
         </span>
         <div>

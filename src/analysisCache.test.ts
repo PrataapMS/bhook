@@ -43,7 +43,14 @@ describe("analysisCache", () => {
     store.setItem("bad", "{not json");
     expect(readCached("bad", store)).toBeNull();
     expect(readCached("k", null)).toBeNull();
-    const throwing = { getItem: () => { throw new Error("x"); }, setItem: () => { throw new Error("quota"); } };
+    const throwing = {
+      getItem: () => {
+        throw new Error("x");
+      },
+      setItem: () => {
+        throw new Error("quota");
+      },
+    };
     expect(() => writeCached("k", analysis, throwing)).not.toThrow();
     expect(readCached("k", throwing)).toBeNull();
   });

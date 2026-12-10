@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { Cancelled, TIMEOUTS, api } from "./api";
+import { api, Cancelled, TIMEOUTS } from "./api";
 
 /** Stands in for the network: resolves, rejects, or hangs until its signal aborts. */
 function stubFetch(handler: (url: string, init: RequestInit) => Promise<Response>) {
@@ -8,7 +8,8 @@ function stubFetch(handler: (url: string, init: RequestInit) => Promise<Response
   return spy;
 }
 
-const ok = (body: unknown) => new Response(JSON.stringify(body), { status: 200, headers: { "content-type": "application/json" } });
+const ok = (body: unknown) =>
+  new Response(JSON.stringify(body), { status: 200, headers: { "content-type": "application/json" } });
 const failure = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
 
