@@ -50,7 +50,25 @@ Deploys go through GitHub Actions only, so nothing reaches production without yo
 - [ ] Open `https://<your-site>.netlify.app/api/health`: both services should say `"live"`.
 - [ ] Free-plan note: production deploys cost Netlify credits. Iterate locally and deploy only for releases.
 
-## 5. Install on your phone (2 min)
+## 5. Request limits
+
+The API limits itself so a shared link can't run up a bill. Two layers, both reset on a fixed
+window and both returning `429` with a `Retry-After` header:
+
+| Route | Per person | Everyone, per day |
+|---|---|---|
+| `/api/search` | 20 per 10 min | 300 |
+| `/api/analyze` | 60 per 10 min | 600 |
+| `/api/menu` | 10 per 10 min | 60 |
+
+Cached and demo menus don't count. Counters live in the Netlify Blobs `ratelimit` store and fall
+back to per-instance memory if Blobs is unavailable, so a storage outage never blocks a request.
+
+These are the soft limits. The hard backstops stay where they are: the Google per-day quota cap
+you set in step 2 and the OpenRouter credit limit from step 3. Change the numbers in
+`server/rateLimit.ts` if you share the app more widely.
+
+## 6. Install on your phone (2 min)
 
 - [ ] Android, Chrome: open the site, menu, **Install app** (or Add to Home screen).
 - [ ] iPhone, Safari: Share, **Add to Home Screen**.

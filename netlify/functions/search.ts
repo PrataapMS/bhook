@@ -5,6 +5,7 @@ import { env } from "../../server/env";
 import { fail, handleError, json, readJson } from "../../server/http";
 import { DEMO_CENTER, mockPlaces } from "../../server/mocks";
 import { buildQuery, resolveArea, searchRestaurants } from "../../server/places";
+import { rateLimitGuard } from "../../server/rateLimit";
 
 const MEALS = ["now", "lunch", "dinner"];
 const DIETS = ["any", "veg", "jain"];
@@ -28,6 +29,9 @@ function validate(body: Partial<SearchRequest> | null): SearchRequest | string {
 
 export default async (req: Request) => {
   if (req.method !== "POST") return fail(405, "Use POST");
+  const limited = await rateLimitGuard("search", req);
+  if (limited) return limited;
+
   const parsed = validate(await readJson<Partial<SearchRequest>>(req));
   if (typeof parsed === "string") return fail(400, parsed);
 

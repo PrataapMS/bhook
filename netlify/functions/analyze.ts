@@ -4,9 +4,13 @@ import { env } from "../../server/env";
 import { fail, handleError, json, readJson } from "../../server/http";
 import { mockAnalysis } from "../../server/mocks";
 import { analyzeReviews } from "../../server/openrouter";
+import { rateLimitGuard } from "../../server/rateLimit";
 
 export default async (req: Request) => {
   if (req.method !== "POST") return fail(405, "Use POST");
+  const limited = await rateLimitGuard("analyze", req);
+  if (limited) return limited;
+
   const body = await readJson<AnalyzeRequest>(req);
   if (!body?.placeId || !body.name || !Array.isArray(body.reviews)) {
     return fail(400, "Send placeId, name and reviews");

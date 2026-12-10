@@ -1,13 +1,13 @@
 import type { ApiError } from "../shared/types";
 
-export const json = (body: unknown, status = 200) =>
+export const json = (body: unknown, status = 200, headers: Record<string, string> = {}) =>
   new Response(JSON.stringify(body), {
     status,
-    headers: { "content-type": "application/json", "cache-control": "no-store" },
+    headers: { "content-type": "application/json", "cache-control": "no-store", ...headers },
   });
 
-export const fail = (status: number, error: string, detail?: string) =>
-  json({ error, detail } satisfies ApiError, status);
+export const fail = (status: number, error: string, detail?: string, headers?: Record<string, string>) =>
+  json({ error, detail } satisfies ApiError, status, headers);
 
 export async function readJson<T>(req: Request): Promise<T | null> {
   try {

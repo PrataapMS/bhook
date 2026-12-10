@@ -20,6 +20,8 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
   const body = await res.json().catch(() => null);
   if (!res.ok) {
     const err = body as ApiError | null;
+    // A 429's detail already says what happened and when to retry; the prefix would just repeat it.
+    if (res.status === 429 && err?.detail) throw new Error(err.detail);
     throw new Error(err?.detail ? `${err.error}: ${err.detail}` : err?.error ?? `Request failed (${res.status})`);
   }
   return body as T;

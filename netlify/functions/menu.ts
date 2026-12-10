@@ -5,6 +5,7 @@ import { fail, handleError, json, readJson } from "../../server/http";
 import { menuFromWebSearch, menuFromWebsite } from "../../server/menu";
 import { readMenu, writeMenu } from "../../server/menuCache";
 import { mockMenu } from "../../server/mocks";
+import { rateLimitGuard } from "../../server/rateLimit";
 
 /** Under netlify dev's 30 s sync limit, leaving room to respond. */
 const BUDGET_MS = 25_000;
@@ -31,6 +32,11 @@ export default async (req: Request) => {
 
   const cached = await readMenu(request.placeId);
   if (cached) return json(cached);
+
+  // Counted here, not at the top: a cached or demo menu costs nothing, so it shouldn't
+  // eat someone's allowance. Only a real lookup does.
+  const limited = await rateLimitGuard("menu", req);
+  if (limited) return limited;
 
   const signal = AbortSignal.timeout(BUDGET_MS);
   try {
