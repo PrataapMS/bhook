@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { withSentiment } from "../../shared/ranking";
+import { applyTaste, emptyProfile, type TasteProfile } from "../../shared/taste";
 import type { RankedPlace, SearchResponse } from "../../shared/types";
 import { api, Cancelled } from "../api";
 import type { Criteria } from "./useCriteria";
@@ -12,7 +13,14 @@ import type { Run } from "./useRun";
  * for it. Without that, Back on a phone would leave the app instead of returning to the
  * form. A second search replaces the results without stacking another entry.
  */
-export function useSearch({ run, criteria }: { run: Run; criteria: Criteria }) {
+interface Options {
+  run: Run;
+  criteria: Criteria;
+  /** Your visit history, applied on the device after the server's ranking. */
+  taste?: TasteProfile;
+}
+
+export function useSearch({ run, criteria, taste = emptyProfile() }: Options) {
   const [result, setResult] = useState<SearchResponse | null>(null);
   const [places, setPlaces] = useState<RankedPlace[]>([]);
   const [searching, setSearching] = useState(false);
@@ -47,7 +55,7 @@ export function useSearch({ run, criteria }: { run: Run; criteria: Criteria }) {
     try {
       const response = await api.search(criteria.toRequest(), controller.signal);
       setResult(response);
-      setPlaces(response.results);
+      setPlaces(applyTaste(response.results, taste, criteria.dish));
       return response;
     } catch (e) {
       if (e instanceof Cancelled) return null;

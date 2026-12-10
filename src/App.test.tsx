@@ -377,3 +377,74 @@ describe("remembering visits", () => {
     expect(screen.queryByText(/how was/i)).not.toBeInTheDocument();
   });
 });
+
+describe("ranking by your own visits", () => {
+  /** Writes a history of rated visits straight to the store the app reads on launch. */
+  function history(entries: { placeId: string; verdict?: "up" | "down"; cuisine?: string }[]) {
+    localStorage.setItem(
+      "bhook:visits",
+      JSON.stringify(
+        entries.map((e, i) => {
+          const at = new Date(Date.now() - (entries.length - i) * 86_400_000).toISOString();
+          return {
+            id: `${e.placeId}:${at}`,
+            placeId: e.placeId,
+            name: e.placeId,
+            cuisine: e.cuisine ?? "Biryani",
+            priceBand: "mid",
+            at,
+            verdict: e.verdict,
+          };
+        }),
+      ),
+    );
+  }
+
+  const four = [
+    makePlace({ id: "a", name: "Alpha", score: { ...makePlace().score, total: 0.9 } }),
+    makePlace({ id: "b", name: "Bravo", score: { ...makePlace().score, total: 0.85 } }),
+    makePlace({ id: "c", name: "Charlie", score: { ...makePlace().score, total: 0.8 } }),
+    makePlace({ id: "d", name: "Delta", score: { ...makePlace().score, total: 0.75 } }),
+  ];
+
+  const shown = () => screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent);
+
+  beforeEach(() => {
+    mocked.search.mockResolvedValue(makeSearchResponse({ results: four }));
+  });
+
+  it("keeps the server's order when there's no history to go on", async () => {
+    await searchFor();
+    await screen.findByRole("heading", { name: "Alpha" });
+    expect(shown()).toEqual(["Alpha", "Bravo", "Charlie", "Delta"]);
+  });
+
+  it("drops a place you didn't enjoy out of the top 3, and says why", async () => {
+    history([{ placeId: "a", verdict: "down" }]);
+    await searchFor();
+    await screen.findByRole("heading", { name: "Alpha" });
+
+    expect(shown().slice(0, 3)).not.toContain("Alpha");
+    expect(screen.getByText("You didn't enjoy this last time")).toBeInTheDocument();
+  });
+
+  it("keeps a place in the top 3 that you haven't been to", async () => {
+    history([
+      { placeId: "a", verdict: "up" },
+      { placeId: "b", verdict: "up" },
+      { placeId: "c", verdict: "up" },
+    ]);
+    await searchFor();
+    await screen.findByRole("heading", { name: "Delta" });
+
+    expect(shown().slice(0, 3)).toContain("Delta");
+    expect(screen.getByText("Somewhere new")).toBeInTheDocument();
+  });
+
+  it("marks a place you liked, so the order isn't a mystery", async () => {
+    history([{ placeId: "b", verdict: "up", cuisine: "Thai" }]);
+    await searchFor();
+    await screen.findByRole("heading", { name: "Bravo" });
+    expect(screen.getByText("You liked this")).toBeInTheDocument();
+  });
+});

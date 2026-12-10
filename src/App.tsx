@@ -1,3 +1,4 @@
+import { tasteProfile } from "../shared/taste";
 import { Results } from "./components/Results";
 import { ResultsSkeleton } from "./components/ResultsSkeleton";
 import { SearchForm } from "./components/SearchForm";
@@ -17,10 +18,10 @@ export function App() {
   const run = useRun();
   const { health, activeModel, chooseModel } = useHealth();
   const criteria = useCriteria();
-  const results = useSearch({ run, criteria });
+  const visits = useVisits();
+  const results = useSearch({ run, criteria, taste: tasteProfile(visits.visits) });
   const analyses = useAnalyses({ run, model: activeModel, onSentiment: results.applySentiment });
   const menus = useMenus({ run, model: activeModel });
-  const visits = useVisits();
 
   async function search() {
     const response = await results.search();
